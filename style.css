@@ -911,3 +911,6 @@ header {
   border-color: var(--success);
   color: #052e16;
 }
+.set-log-row.no-weight {
+  grid-template-columns: 64px 1fr 42px;
+}

@@ -1,25 +1,155 @@
+const SUPABASE_URL = 'https://pkscgpwfinesbjsgdhxi.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_aiL7kGQK34KpUB5GjSF56g_NEGHlblj';
+
+const sbClient = (window.supabase && SUPABASE_URL.startsWith('http'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
 const todayKey = new Date().toISOString().split('T')[0];
 let selectedDay = new Date().getDay();
 let habitFilter = 'all';
 let selectedHeatmapKey = todayKey;
+let isRegisterMode = false;
+let currentUser = null;
 
 const DEFAULT_MEASUREMENTS = [
   { date: '2026-11-01', weight: 97.5, waist: null, hips: null, thigh: null },
   { date: '2026-11-15', weight: 97.0, waist: null, hips: null, thigh: null }
 ];
 
-let state = JSON.parse(localStorage.getItem('ritualFitState')) || {
-  habits: DEFAULT_HABITS,
-  logs: {},
-  goalWeight: 60,
-  measurements: DEFAULT_MEASUREMENTS
-};
+function getDefaultState() {
+  return {
+    habits: DEFAULT_HABITS,
+    logs: {},
+    goalWeight: 60,
+    measurements: DEFAULT_MEASUREMENTS
+  };
+}
 
+let state = JSON.parse(localStorage.getItem('ritualFitState')) || getDefaultState();
 if (!state.goalWeight) state.goalWeight = 60;
 if (!Array.isArray(state.measurements)) state.measurements = DEFAULT_MEASUREMENTS;
 
+async function syncStateToCloud() {
+  if (!sbClient || !currentUser) return;
+  try {
+    await sbClient
+      .from('user_states')
+      .upsert({
+        user_id: currentUser.id,
+        state_data: state,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+  } catch (_) {}
+}
+
+async function loadStateFromCloud(userId) {
+  if (!sbClient || !userId) return;
+  try {
+    const { data, error } = await sbClient
+      .from('user_states')
+      .select('state_data')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (!error && data && data.state_data && Object.keys(data.state_data).length > 0) {
+      state = {
+        ...getDefaultState(),
+        ...data.state_data
+      };
+      if (!state.goalWeight) state.goalWeight = 60;
+      if (!Array.isArray(state.measurements)) state.measurements = DEFAULT_MEASUREMENTS;
+      localStorage.setItem('ritualFitState', JSON.stringify(state));
+    } else {
+      await syncStateToCloud();
+    }
+  } catch (_) {}
+}
+
 function saveState() {
   localStorage.setItem('ritualFitState', JSON.stringify(state));
+  syncStateToCloud();
+}
+
+function toggleAuthMode() {
+  isRegisterMode = !isRegisterMode;
+  document.getElementById('authError').textContent = '';
+  document.getElementById('authTitle').textContent = isRegisterMode ? 'Załóż konto w Ritual & Fit' : 'Zaloguj się do Ritual & Fit';
+  document.getElementById('authSubmitBtn').textContent = isRegisterMode ? 'Utwórz konto' : 'Zaloguj się';
+  document.getElementById('authSwitchBtn').textContent = isRegisterMode
+    ? 'Masz już konto? Zaloguj się'
+    : 'Nie masz jeszcze konta? Załóż konto';
+}
+
+document.getElementById('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById('authError');
+  errEl.textContent = '';
+
+  if (!sbClient) {
+    errEl.textContent = 'Uzupełnij SUPABASE_URL oraz SUPABASE_ANON_KEY w app.js.';
+    return;
+  }
+
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const submitBtn = document.getElementById('authSubmitBtn');
+  submitBtn.disabled = true;
+
+  try {
+    if (isRegisterMode) {
+      const { data, error } = await sbClient.auth.signUp({ email, password });
+      if (error) throw error;
+      if (data.session) {
+        await handleSession(data.session);
+      } else {
+        errEl.style.color = '#6ee7b7';
+        errEl.textContent = 'Konto utworzone! Sprawdź skrzynkę e-mail (jeśli włączono potwierdzanie) i zaloguj się.';
+      }
+    } else {
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      await handleSession(data.session);
+    }
+  } catch (err) {
+    errEl.style.color = '#fda4af';
+    errEl.textContent = err.message || 'Błąd logowania lub rejestracji.';
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+async function logoutUser() {
+  if (!sbClient) return;
+  await sbClient.auth.signOut();
+  currentUser = null;
+  document.getElementById('userBar').style.display = 'none';
+  document.getElementById('authOverlay').classList.add('visible');
+}
+
+async function handleSession(session) {
+  const overlay = document.getElementById('authOverlay');
+  const userBar = document.getElementById('userBar');
+  const emailLabel = document.getElementById('userEmailLabel');
+
+  if (!sbClient) {
+    overlay.classList.remove('visible');
+    renderAllViews();
+    return;
+  }
+
+  if (session && session.user) {
+    currentUser = session.user;
+    overlay.classList.remove('visible');
+    userBar.style.display = 'flex';
+    emailLabel.textContent = currentUser.email;
+    await loadStateFromCloud(currentUser.id);
+    renderAllViews();
+  } else {
+    currentUser = null;
+    userBar.style.display = 'none';
+    overlay.classList.add('visible');
+  }
 }
 
 function getTodayLog() {
@@ -674,9 +804,7 @@ function importData(e) {
       if (!state.goalWeight) state.goalWeight = 60;
       if (!Array.isArray(state.measurements)) state.measurements = DEFAULT_MEASUREMENTS;
       saveState();
-      renderHabits();
-      renderWorkout();
-      renderMeasurements();
+      renderAllViews();
       alert('Kopia zapasowa została przywrócona!');
     } catch {
       alert('Nieprawidłowy plik kopii zapasowej.');
@@ -693,8 +821,21 @@ function switchTab(tabName, btnEl) {
   if (tabName === 'measurements') renderMeasurements();
 }
 
-renderDateHeader();
-renderHabits();
-renderDayPills();
-renderWorkout();
-renderMeasurements();
+function renderAllViews() {
+  renderDateHeader();
+  renderHabits();
+  renderDayPills();
+  renderWorkout();
+  renderMeasurements();
+}
+
+renderAllViews();
+
+if (sbClient) {
+  sbClient.auth.getSession().then(({ data: { session } }) => handleSession(session));
+  sbClient.auth.onAuthStateChange((_event, session) => {
+    handleSession(session);
+  });
+} else {
+  document.getElementById('authOverlay').classList.add('visible');
+}

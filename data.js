@@ -99,7 +99,7 @@ const WORKOUT_PLAN = {
     exercises: [
       { name: 'Przysiad Sumo z hantlem / kettlem', sets: 4, reps: '12 powt.', img: 'sumosquat_3d.jpg', target: 'm. pośladkowe, przywodziciele, m. czworogłowe', angle: 'Szeroki rozstaw, kolana zewn.', cue: 'Szeroki rozstaw stóp, palce na zewnątrz. Schodź nisko, pilnując aby kolana szły w linii stóp.', steps: [] },
       { name: 'Zakroki w tył z hantlami', sets: 3, reps: '10 powt. / noga', img: 'lunge_3d.jpg', target: 'm. pośladkowy wielki, m. czworogłowy uda', angle: '90° przednie i tylne kolano', cue: 'Krok w tył z kontrolą, ciężar ciała utrzymuj na pięcie nogi wykrocznej.', steps: [] },
-      { name: 'Glute Bridge jednonóż na macie', sets: 3, reps: '12 powt. / noga', img: 'bridge_3d.jpg', target: 'm. pośladkowy wielki, dwugłowy uda', angle: 'Stabilne biodra, prosta linia', cue: 'Wypychaj biodra z jednej pięty, pilnując aby kolce biodrowe były na jednej wysokości.', steps: [] },
+      { name: 'Glute Bridge jednonóż na macie', sets: 3, reps: '12 powt. / noga', img: 'bridge_single_3d.jpg', target: 'm. pośladkowy wielki, dwugłowy uda', angle: 'Stabilne biodra, prosta linia', cue: 'Wypychaj biodra z jednej pięty, pilnując aby kolce biodrowe były na jednej wysokości.', steps: [] },
       { name: 'Uginanie nóg na maszynie leżąc / z piłką', sets: 3, reps: '12–15 powt.', img: 'curl_3d.jpg', target: 'm. dwugłowy, półścięgnisty, półbłoniasty', angle: 'Kontrola powrotu', cue: 'Pełne dopięcie dwugłowych uda i powolny powrót ciężaru.', steps: [] }
     ]
   },
@@ -119,7 +119,7 @@ const WORKOUT_PLAN = {
     title: 'Piątek: Pośladki i Nogi C',
     subtitle: 'Objętość i dopalenie pośladków • Przerwy 60–90s',
     exercises: [
-      { name: 'Glute Bridge ze sztangą / hantlem (pauza 2s)', sets: 4, reps: '15 powt.', img: 'bridge_3d.jpg', target: 'm. pośladkowy wielki', angle: 'Pauza 2 sekundy w spięciu', cue: 'Zatrzymaj ruch w najwyższym punkcie na pełne 2 sekundy maksymalnego spięcia.', steps: [] },
+      { name: 'Glute Bridge ze sztangą / hantlem (pauza 2s)', sets: 4, reps: '15 powt.', img: 'bridge_barbell_3d.jpg', target: 'm. pośladkowy wielki', angle: 'Pauza 2 sekundy w spięciu', cue: 'Zatrzymaj ruch w najwyższym punkcie na pełne 2 sekundy maksymalnego spięcia.', steps: [] },
       { name: 'Wejścia na podwyższenie (Step-Ups na skrzynię)', sets: 3, reps: '10 powt. / noga', img: 'stepup_3d.jpg', target: 'm. pośladkowy wielki, m. czworogłowy', angle: 'Praca jednej nogi', cue: 'Wychodź w górę wyłącznie siłą nogi postawionej na skrzyni, nie odbijaj się palcami z podłogi.', steps: [] },
       { name: 'Rumuński Martwy Ciąg jednonóż z hantlem', sets: 3, reps: '10 powt. / noga', img: 'singlerdl_3d.jpg', target: 'm. pośladkowe, tył uda, m. stabilizujące core', angle: 'Równoległe kolce biodrowe', cue: 'Biodra skierowane równolegle do podłogi, powolne zejście i dynamiczny powrót.', steps: [] },
       { name: 'Odwodzenie na maszynie siedząc / Frog Pumps', sets: 3, reps: '20 powt.', img: 'abductor_3d.jpg', target: 'm. pośladkowy średni i mały', angle: 'Stałe, kontrolowane napięcie', cue: 'Stałe napięcie w mięśniach pośladkowych przez całą serię.', steps: [] }

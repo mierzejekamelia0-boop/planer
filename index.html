@@ -14,18 +14,47 @@
 </head>
 <body>
 
+<!-- EKRAN LOGOWANIA / REJESTRACJI -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <h2 id="authTitle">Zaloguj się do Ritual & Fit</h2>
+    <p class="auth-subtitle" id="authSubtitle">Twoje nawyki, ciężary, pomiary i łańcuch zapiszą się na Twoim koncie.</p>
+
+    <form id="authForm" class="auth-form">
+      <div class="input-group">
+        <label for="authEmail">Adres e-mail</label>
+        <input type="email" id="authEmail" placeholder="twoj@email.pl" required />
+      </div>
+      <div class="input-group">
+        <label for="authPassword">Hasło (min. 6 znaków)</label>
+        <input type="password" id="authPassword" minlength="6" placeholder="••••••••" required />
+      </div>
+      <div class="auth-error" id="authError"></div>
+      <button type="submit" class="btn-primary" id="authSubmitBtn">Zaloguj się</button>
+    </form>
+
+    <button type="button" class="auth-switch-btn" id="authSwitchBtn" onclick="toggleAuthMode()">
+      Nie masz jeszcze konta? Załóż konto
+    </button>
+  </div>
+</div>
+
 <div class="container">
   <header>
     <div class="brand">
       <h1>Ritual & Fit</h1>
       <p id="todayDateLabel"></p>
+      <div class="user-bar" id="userBar" style="display: none;">
+        <span id="userEmailLabel"></span>
+        <button type="button" class="logout-mini-btn" onclick="logoutUser()">Wyloguj</button>
+      </div>
     </div>
     <div class="streak-pill" title="Seria dni z rzędu">
       🔥 <span id="streakCount">0</span> dni
     </div>
   </header>
 
-  <!-- TAB 1: NAWYKI (PIELĘGNACJA, SUPLEMENTACJA I RUCH) -->
+  <!-- TAB 1: NAWYKI -->
   <section id="tab-habits" class="tab-view active">
     <div class="card">
       <div class="progress-header">
@@ -200,7 +229,7 @@
         <span>Kopia zapasowa danych</span>
       </div>
       <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-        Dane zapisują się lokalnie w pamięci iPhone'a / przeglądarki. Pobierz plik kopii zapasowej raz na jakiś czas dla bezpieczeństwa.
+        Dane synchronizują się z Twoim kontem w chmurze oraz mają kopię lokalną. Możesz też pobrać plik JSON.
       </p>
       <div style="display: flex; gap: 8px;">
         <button class="btn-primary" style="flex:1;" onclick="exportData()">Eksportuj JSON</button>
@@ -248,6 +277,7 @@
   </button>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script>

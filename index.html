@@ -23,7 +23,7 @@
     </div>
   </header>
 
-  <!-- TAB 1: NAWYKI -->
+  <!-- TAB 1: NAWYKI (PIELĘGNACJA, SUPLEMENTACJA I RUCH) -->
   <section id="tab-habits" class="tab-view active">
     <div class="card">
       <div class="progress-header">
@@ -33,20 +33,33 @@
       <div class="progress-track">
         <div class="progress-fill" id="progressBar" style="width: 0%"></div>
       </div>
+      <div class="evening-summary" id="eveningSummary"></div>
     </div>
 
-    <div class="section-title">
-      <span>Rano i Dzień</span>
+    <div class="filter-pills" id="habitFilterPills">
+      <button type="button" class="filter-pill active" data-filter="all" onclick="setHabitFilter('all', this)">Wszystko</button>
+      <button type="button" class="filter-pill" data-filter="morning" onclick="setHabitFilter('morning', this)">☀️ Rano / Dzień</button>
+      <button type="button" class="filter-pill" data-filter="evening" onclick="setHabitFilter('evening', this)">🌙 Wieczór / Sen</button>
     </div>
-    <div id="morningHabitsList"></div>
 
-    <div class="section-title">
-      <span>Wieczór i Regeneracja</span>
+    <div id="morningSection">
+      <div class="section-title">
+        <span>☀️ Rano i Dzień (Suplementacja, Woda, Ruch)</span>
+        <span class="section-counter" id="morningCounter">0/0</span>
+      </div>
+      <div id="morningHabitsList"></div>
     </div>
-    <div id="eveningHabitsList"></div>
+
+    <div id="eveningSection">
+      <div class="section-title">
+        <span>🌙 Wieczór i Regeneracja (Wcierki, Pielęgnacja, Sen)</span>
+        <span class="section-counter" id="eveningCounter">0/0</span>
+      </div>
+      <div id="eveningHabitsList"></div>
+    </div>
 
     <form class="add-form" id="addHabitForm">
-      <input type="text" id="newHabitInput" placeholder="Dodaj nowy nawyk..." required />
+      <input type="text" id="newHabitInput" placeholder="Dodaj nowy nawyk lub suplement..." required />
       <select id="newHabitPeriod">
         <option value="morning">Rano/Dzień</option>
         <option value="evening">Wieczór</option>
@@ -71,7 +84,82 @@
     </button>
   </section>
 
-  <!-- TAB 3: POSTĘPY -->
+  <!-- TAB 3: WAGA I POMIARY -->
+  <section id="tab-measurements" class="tab-view">
+    <div class="card">
+      <div class="progress-header">
+        <span>Droga do celu wagi</span>
+        <span id="weightGoalBadge">Cel: 60.0 kg</span>
+      </div>
+      <div class="weight-stats-row">
+        <div>
+          <div class="muted-label">Aktualna waga</div>
+          <div class="big-metric" id="currentWeightVal">— kg</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="muted-label">Pozostało do celu</div>
+          <div class="big-metric accent-metric" id="remainingWeightVal">— kg</div>
+        </div>
+      </div>
+      <div class="progress-track" style="margin-top: 12px;">
+        <div class="progress-fill" id="weightProgressBar" style="width: 0%"></div>
+      </div>
+      <div class="goal-edit-row">
+        <label for="goalWeightInput">Twój cel (kg):</label>
+        <input type="number" id="goalWeightInput" step="0.1" min="40" max="150" onchange="updateGoalWeight(this.value)" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="progress-header">
+        <span>Trend wagi (wykres liniowy)</span>
+        <span id="weightTrendDelta" class="muted-label">Brak danych</span>
+      </div>
+      <div id="weightChartBox" class="chart-box">
+        <p class="empty-hint">Dodaj co najmniej dwa pomiary wagi, aby zobaczyć linię trendu.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="progress-header">
+        <span>Nowy wpis wagi i obwodów</span>
+      </div>
+      <form id="measurementForm" class="measurement-form">
+        <div class="form-grid-2">
+          <div class="input-group">
+            <label for="measDate">Data</label>
+            <input type="date" id="measDate" required />
+          </div>
+          <div class="input-group">
+            <label for="measWeight">Waga (kg)</label>
+            <input type="number" id="measWeight" step="0.1" min="35" max="250" placeholder="np. 96.5" required />
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="input-group">
+            <label for="measWaist">Talia (cm)</label>
+            <input type="number" id="measWaist" step="0.5" min="40" max="200" placeholder="cm" />
+          </div>
+          <div class="input-group">
+            <label for="measHips">Biodra (cm)</label>
+            <input type="number" id="measHips" step="0.5" min="50" max="220" placeholder="cm" />
+          </div>
+          <div class="input-group">
+            <label for="measThigh">Udo (cm)</label>
+            <input type="number" id="measThigh" step="0.5" min="30" max="120" placeholder="cm" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 6px;">Zapisz pomiar</button>
+      </form>
+    </div>
+
+    <div class="section-title">
+      <span>Historia pomiarów</span>
+    </div>
+    <div id="measurementsHistoryList"></div>
+  </section>
+
+  <!-- TAB 4: POSTĘPY I ŁAŃCUCH -->
   <section id="tab-stats" class="tab-view">
     <div class="stat-grid">
       <div class="stat-box">
@@ -86,9 +174,23 @@
 
     <div class="card">
       <div class="progress-header">
-        <span>Ostatnie 28 dni (Nie przerywaj łańcucha)</span>
+        <span>Kalendarz „Nie przerywaj łańcucha” (28 dni)</span>
+      </div>
+      <div class="weekday-headers">
+        <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>So</span><span>Nd</span>
       </div>
       <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div class="heatmap-legend">
+        <span>Mniej</span>
+        <span class="heat-cell legend-cell"></span>
+        <span class="heat-cell legend-cell heat-lvl-1"></span>
+        <span class="heat-cell legend-cell heat-lvl-2"></span>
+        <span class="heat-cell legend-cell heat-lvl-3"></span>
+        <span>Max / Trening</span>
+      </div>
+      <div class="day-detail-box" id="selectedDayDetail">
+        Kliknij dowolny kafelek w kalendarzu, aby zobaczyć podsumowanie dnia.
+      </div>
     </div>
 
     <div class="card">
@@ -96,7 +198,7 @@
         <span>Kopia zapasowa danych</span>
       </div>
       <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-        Dane zapisują się lokalnie w pamięci iPhone'a. Pobierz plik kopii zapasowej raz na jakiś czas dla bezpieczeństwa.
+        Dane zapisują się lokalnie w pamięci iPhone'a / przeglądarki. Pobierz plik kopii zapasowej raz na jakiś czas dla bezpieczeństwa.
       </p>
       <div style="display: flex; gap: 8px;">
         <button class="btn-primary" style="flex:1;" onclick="exportData()">Eksportuj JSON</button>
@@ -109,16 +211,17 @@
   </section>
 </div>
 
-<!-- FLOATING TIMER -->
+<!-- FLOATING TIMER / STOPER -->
 <div class="timer-bar" id="timerBar">
   <div>
-    <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">PRZERWA / STOPER</div>
+    <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">MINUTNIK / STOPER</div>
     <div class="timer-display" id="timerDisplay">01:30</div>
   </div>
   <div class="timer-controls">
     <button class="timer-chip" onclick="startTimer(60)">60s</button>
     <button class="timer-chip" onclick="startTimer(90)">90s</button>
     <button class="timer-chip" onclick="startTimer(3600)">60m</button>
+    <button class="timer-chip" id="timerPauseBtn" onclick="togglePauseTimer()">❚❚</button>
     <button class="timer-chip" style="color:#fda4af;" onclick="stopTimer()">✕</button>
   </div>
 </div>
@@ -132,6 +235,10 @@
   <button class="nav-item" onclick="switchTab('workout', this)">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
     <span>Trening</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('measurements', this)">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+    <span>Pomiary</span>
   </button>
   <button class="nav-item" onclick="switchTab('stats', this)">
     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>

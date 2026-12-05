@@ -1,145 +1,419 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Ritual & Fit" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Ritual & Fit</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
+const active3DScenes = {};
 
-<div class="container">
-  <header>
-    <div class="brand">
-      <h1>Ritual & Fit</h1>
-      <p id="todayDateLabel"></p>
-    </div>
-    <div class="streak-pill" title="Seria dni z rzędu">
-      🔥 <span id="streakCount">0</span> dni
-    </div>
-  </header>
+function destroy3DScene(containerId) {
+  if (active3DScenes[containerId]) {
+    cancelAnimationFrame(active3DScenes[containerId].raf);
+    active3DScenes[containerId].renderer.dispose();
+    delete active3DScenes[containerId];
+  }
+}
 
-  <!-- TAB 1: NAWYKI -->
-  <section id="tab-habits" class="tab-view active">
-    <div class="card">
-      <div class="progress-header">
-        <span>Dzisiejszy cel</span>
-        <span id="progressText">0 / 0 (0%)</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressBar" style="width: 0%"></div>
-      </div>
-    </div>
+function mount3DExercise(containerId, type) {
+  destroy3DScene(containerId);
+  const container = document.getElementById(containerId);
+  if (!container || typeof THREE === 'undefined') return;
+  container.innerHTML = '';
 
-    <div class="section-title">
-      <span>Rano i Dzień</span>
-    </div>
-    <div id="morningHabitsList"></div>
+  const width = container.clientWidth || 320;
+  const height = 220;
 
-    <div class="section-title">
-      <span>Wieczór i Regeneracja</span>
-    </div>
-    <div id="eveningHabitsList"></div>
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x090e1a);
+  scene.fog = new THREE.Fog(0x090e1a, 5, 14);
 
-    <form class="add-form" id="addHabitForm">
-      <input type="text" id="newHabitInput" placeholder="Dodaj nowy nawyk..." required />
-      <select id="newHabitPeriod">
-        <option value="morning">Rano/Dzień</option>
-        <option value="evening">Wieczór</option>
-      </select>
-      <button type="submit" class="btn-primary">+</button>
-    </form>
-  </section>
+  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+  camera.position.set(2.4, 1.65, 2.7);
+  camera.lookAt(0, 0.85, 0);
 
-  <!-- TAB 2: TRENING -->
-  <section id="tab-workout" class="tab-view">
-    <div class="day-pills" id="dayPills"></div>
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
 
-    <div class="workout-banner">
-      <h2 id="workoutTitle">Trening dnia</h2>
-      <p id="workoutSubtitle">Plan na wybrany dzień tygodnia</p>
-    </div>
+  // Badge podpowiedzi obrotu palcem
+  const hint = document.createElement('div');
+  hint.textContent = '3D • Przesuń palcem, aby obrócić';
+  hint.style.cssText = 'position:absolute;bottom:8px;right:10px;font-size:10px;color:#94a3b8;background:rgba(15,23,42,0.75);padding:3px 8px;border-radius:6px;pointer-events:none;font-weight:600;';
+  container.style.position = 'relative';
+  container.appendChild(hint);
 
-    <div id="exercisesList"></div>
+  // Oświetlenie
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.75);
+  scene.add(hemi);
 
-    <button class="finish-workout-btn" id="finishWorkoutBtn" onclick="toggleWorkoutComplete()">
-      Zakończ dzisiejszy trening ✓
-    </button>
-  </section>
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+  dirLight.position.set(3, 5, 4);
+  dirLight.castShadow = true;
+  scene.add(dirLight);
 
-  <!-- TAB 3: POSTĘPY -->
-  <section id="tab-stats" class="tab-view">
-    <div class="stat-grid">
-      <div class="stat-box">
-        <div class="stat-val" id="statStreak">0</div>
-        <div class="stat-lbl">Aktualna seria (dni)</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-val" id="statWorkouts">0</div>
-        <div class="stat-lbl">Ukończone treningi</div>
-      </div>
-    </div>
+  const rimLight = new THREE.PointLight(0xf43f5e, 0.9, 8);
+  rimLight.position.set(-2.5, 2, -2);
+  scene.add(rimLight);
 
-    <div class="card">
-      <div class="progress-header">
-        <span>Ostatnie 28 dni (Nie przerywaj łańcucha)</span>
-      </div>
-      <div class="heatmap-grid" id="heatmapGrid"></div>
-    </div>
+  // Podłoga + siatka siłowni
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(12, 12),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
 
-    <div class="card">
-      <div class="progress-header">
-        <span>Kopia zapasowa danych</span>
-      </div>
-      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-        Dane zapisują się lokalnie w pamięci iPhone'a. Pobierz plik kopii zapasowej raz na jakiś czas dla bezpieczeństwa.
-      </p>
-      <div style="display: flex; gap: 8px;">
-        <button class="btn-primary" style="flex:1;" onclick="exportData()">Eksportuj JSON</button>
-        <label class="btn-primary" style="flex:1; text-align:center; background: var(--surface-2); cursor:pointer;">
-          Importuj
-          <input type="file" accept=".json" onchange="importData(event)" style="display:none;" />
-        </label>
-      </div>
-    </div>
-  </section>
-</div>
+  const grid = new THREE.GridHelper(8, 16, 0x334155, 0x1e293b);
+  grid.position.y = 0.002;
+  scene.add(grid);
 
-<!-- FLOATING TIMER -->
-<div class="timer-bar" id="timerBar">
-  <div>
-    <div style="font-size: 11px; color: var(--text-muted); font-weight: 600;">PRZERWA / STOPER</div>
-    <div class="timer-display" id="timerDisplay">01:30</div>
-  </div>
-  <div class="timer-controls">
-    <button class="timer-chip" onclick="startTimer(60)">60s</button>
-    <button class="timer-chip" onclick="startTimer(90)">90s</button>
-    <button class="timer-chip" onclick="startTimer(3600)">60m</button>
-    <button class="timer-chip" style="color:#fda4af;" onclick="stopTimer()">✕</button>
-  </div>
-</div>
+  // Materiały anatomiczne i sprzętowe
+  const matSkin = new THREE.MeshStandardMaterial({ color: 0xfecdd3, roughness: 0.45 });
+  const matSuit = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.4, metalness: 0.1 });
+  const matLeggings = new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.5 });
+  const matHair = new THREE.MeshStandardMaterial({ color: 0x9f1239, roughness: 0.6 });
+  const matMetal = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.8 });
+  const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.5 });
+  const matPlate = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.2 });
 
-<!-- BOTTOM NAV -->
-<nav class="bottom-nav">
-  <button class="nav-item active" onclick="switchTab('habits', this)">
-    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-    <span>Nawyki</span>
-  </button>
-  <button class="nav-item" onclick="switchTab('workout', this)">
-    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-    <span>Trening</span>
-  </button>
-  <button class="nav-item" onclick="switchTab('stats', this)">
-    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-    <span>Postępy</span>
-  </button>
-</nav>
+  function makeLimb(radiusTop, radiusBottom, length, mat) {
+    const geo = new THREE.CylinderGeometry(radiusTop, radiusBottom, length, 16);
+    geo.translate(0, -length / 2, 0);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    return mesh;
+  }
 
-<script src="data.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+  // Budowa przegubowego manekina 3D
+  const rig = {
+    root: new THREE.Group(),
+    pelvis: new THREE.Group(),
+    torsoPivot: new THREE.Group(),
+    headGroup: new THREE.Group(),
+    lHip: new THREE.Group(),
+    lKnee: new THREE.Group(),
+    rHip: new THREE.Group(),
+    rKnee: new THREE.Group(),
+    lShoulder: new THREE.Group(),
+    lElbow: new THREE.Group(),
+    rShoulder: new THREE.Group(),
+    rElbow: new THREE.Group()
+  };
+
+  // Miednica
+  const pelvisMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.2), matLeggings);
+  pelvisMesh.castShadow = true;
+  rig.pelvis.add(pelvisMesh);
+
+  // Tułów
+  const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.12, 0.46, 16), matSuit);
+  torsoMesh.position.y = 0.25;
+  torsoMesh.castShadow = true;
+  rig.torsoPivot.add(torsoMesh);
+
+  // Głowa + kucyk
+  rig.headGroup.position.y = 0.56;
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 20), matSkin);
+  headMesh.castShadow = true;
+  rig.headGroup.add(headMesh);
+  const ponyTail = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.22, 12), matHair);
+  ponyTail.position.set(0, -0.02, -0.13);
+  ponyTail.rotation.x = -0.5;
+  rig.headGroup.add(ponyTail);
+  rig.torsoPivot.add(rig.headGroup);
+
+  // Nogi
+  rig.lHip.position.set(-0.1, -0.05, 0);
+  const lThigh = makeLimb(0.075, 0.06, 0.42, matLeggings);
+  rig.lKnee.position.y = -0.42;
+  const lShin = makeLimb(0.058, 0.042, 0.42, matLeggings);
+  rig.lKnee.add(lShin);
+  rig.lHip.add(lThigh, rig.lKnee);
+
+  rig.rHip.position.set(0.1, -0.05, 0);
+  const rThigh = makeLimb(0.075, 0.06, 0.42, matLeggings);
+  rig.rKnee.position.y = -0.42;
+  const rShin = makeLimb(0.058, 0.042, 0.42, matLeggings);
+  rig.rKnee.add(rShin);
+  rig.rHip.add(rThigh, rig.rKnee);
+
+  // Ramiona
+  rig.lShoulder.position.set(-0.19, 0.44, 0);
+  const lUpperArm = makeLimb(0.045, 0.038, 0.28, matSkin);
+  rig.lElbow.position.y = -0.28;
+  const lForearm = makeLimb(0.036, 0.03, 0.26, matSkin);
+  rig.lElbow.add(lForearm);
+  rig.lShoulder.add(lUpperArm, rig.lElbow);
+
+  rig.rShoulder.position.set(0.19, 0.44, 0);
+  const rUpperArm = makeLimb(0.045, 0.038, 0.28, matSkin);
+  rig.rElbow.position.y = -0.28;
+  const rForearm = makeLimb(0.036, 0.03, 0.26, matSkin);
+  rig.rElbow.add(rForearm);
+  rig.rShoulder.add(rUpperArm, rig.rElbow);
+
+  rig.torsoPivot.add(rig.lShoulder, rig.rShoulder);
+  rig.pelvis.add(rig.torsoPivot, rig.lHip, rig.rHip);
+  rig.root.add(rig.pelvis);
+  scene.add(rig.root);
+
+  // Sprzęt 3D specyficzny dla ćwiczenia
+  const propGroup = new THREE.Group();
+  scene.add(propGroup);
+
+  function createBarbell() {
+    const g = new THREE.Group();
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.5, 12), matMetal);
+    bar.rotation.z = Math.PI / 2;
+    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.05, 24), matPlate);
+    p1.rotation.z = Math.PI / 2;
+    p1.position.x = -0.58;
+    const p2 = p1.clone();
+    p2.position.x = 0.58;
+    g.add(bar, p1, p2);
+    return g;
+  }
+
+  function createDumbbell() {
+    const g = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.22, 10), matMetal);
+    handle.rotation.z = Math.PI / 2;
+    const w1 = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 16), matPlate);
+    w1.rotation.z = Math.PI / 2;
+    w1.position.x = -0.09;
+    const w2 = w1.clone();
+    w2.position.x = 0.09;
+    g.add(handle, w1, w2);
+    return g;
+  }
+
+  let animatedProp = null;
+  let animatedWheel = null;
+
+  if (type === 'hip') {
+    // Ławka + sztanga na biodrach
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.42, 0.45), matDarkMetal);
+    bench.position.set(0, 0.21, -0.45);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.06, 0.47), matPlate);
+    pad.position.set(0, 0.43, -0.45);
+    propGroup.add(bench, pad);
+    animatedProp = createBarbell();
+    propGroup.add(animatedProp);
+  } else if (type === 'rower') {
+    // Ergometr wioślarski 3D
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 1.8), matMetal);
+    rail.position.set(0, 0.25, 0);
+    const legF = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.08), matDarkMetal);
+    legF.position.set(0, 0.125, 0.75);
+    const legB = legF.clone();
+    legB.position.z = -0.75;
+    animatedWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.12, 24), matPlate);
+    animatedWheel.rotation.z = Math.PI / 2;
+    animatedWheel.position.set(0, 0.42, 0.78);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.24), matPlate);
+    seat.position.set(0, 0.31, 0);
+    animatedProp = seat;
+    propGroup.add(rail, legF, legB, animatedWheel, seat);
+  } else if (type === 'bike') {
+    // Rower stacjonarny 3D
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 1.2), matDarkMetal);
+    base.position.set(0, 0.03, 0);
+    const postSeat = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.08), matMetal);
+    postSeat.position.set(0, 0.38, -0.25);
+    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.26), matPlate);
+    saddle.position.set(0, 0.76, -0.25);
+    const postHandle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.85, 0.08), matMetal);
+    postHandle.position.set(0, 0.44, 0.35);
+    const handleBar = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 0.05), matPlate);
+    handleBar.position.set(0, 0.88, 0.35);
+    animatedWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 24), matPlate);
+    animatedWheel.rotation.z = Math.PI / 2;
+    animatedWheel.position.set(0, 0.32, 0.35);
+    propGroup.add(base, postSeat, saddle, postHandle, handleBar, animatedWheel);
+  } else if (type === 'rdl') {
+    animatedProp = createBarbell();
+    propGroup.add(animatedProp);
+  } else if (type === 'squat') {
+    const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 18), matPlate);
+    animatedProp = kettle;
+    propGroup.add(kettle);
+  } else if (type === 'step') {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.36, 0.55), matDarkMetal);
+    box.position.set(0, 0.18, 0.38);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(0.67, 0.04, 0.57), matPlate);
+    top.position.set(0, 0.37, 0.38);
+    propGroup.add(box, top);
+  } else if (type === 'cable') {
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.85, 0.22), matDarkMetal);
+    tower.position.set(0, 0.92, 0.85);
+    const stack = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.55, 0.18), matPlate);
+    stack.position.set(0, 0.55, 0.85);
+    animatedProp = stack;
+    propGroup.add(tower, stack);
+  } else if (type === 'press') {
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 0.5), matDarkMetal);
+    bench.position.set(0, 0.21, 0);
+    const backRest = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.65, 0.08), matPlate);
+    backRest.position.set(0, 0.68, -0.22);
+    const dbL = createDumbbell();
+    const dbR = createDumbbell();
+    rig.lElbow.add(dbL);
+    dbL.position.set(0, -0.26, 0);
+    rig.rElbow.add(dbR);
+    dbR.position.set(0, -0.26, 0);
+    propGroup.add(bench, backRest);
+  } else {
+    // Mata treningowa
+    const mat = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.03, 1.7), matPlate);
+    mat.position.set(0, 0.015, 0);
+    propGroup.add(mat);
+  }
+
+  // Interakcja obracania kamerą (dotyk / mysz)
+  let azimuth = 0.72;
+  let elevation = 0.42;
+  let isDragging = false;
+  let prevX = 0;
+
+  function updateCamera() {
+    const radius = 3.35;
+    camera.position.x = radius * Math.sin(azimuth) * Math.cos(elevation);
+    camera.position.y = 0.85 + radius * Math.sin(elevation);
+    camera.position.z = radius * Math.cos(azimuth) * Math.cos(elevation);
+    camera.lookAt(0, 0.72, 0);
+  }
+  updateCamera();
+
+  const dom = renderer.domElement;
+  dom.addEventListener('pointerdown', (e) => { isDragging = true; prevX = e.clientX; });
+  dom.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    azimuth -= (e.clientX - prevX) * 0.012;
+    prevX = e.clientX;
+    updateCamera();
+  });
+  window.addEventListener('pointerup', () => { isDragging = false; });
+
+  // Pętla animacji biomechanicznej
+  const clock = new THREE.Clock();
+
+  function animate() {
+    const t = clock.getElapsedTime();
+    const wave = (Math.sin(t * 2.6) + 1) / 2; // płynna fala 0..1
+
+    if (type === 'hip') {
+      // Hip Thrust: miednica w górę/dół, kolana zgięte, łopatki na ławce
+      const hipY = 0.16 + wave * 0.30;
+      rig.pelvis.position.set(0, hipY, 0.05);
+      rig.torsoPivot.rotation.x = -1.52 + wave * 0.42;
+      rig.lHip.rotation.x = -0.15 - wave * 1.35;
+      rig.rHip.rotation.x = -0.15 - wave * 1.35;
+      rig.lKnee.rotation.x = 1.55;
+      rig.rKnee.rotation.x = 1.55;
+      rig.lShoulder.rotation.x = -0.5;
+      rig.rShoulder.rotation.x = -0.5;
+      if (animatedProp) animatedProp.position.set(0, hipY + 0.11, 0.08);
+
+    } else if (type === 'squat') {
+      // Przysiad Sumo: biodra schodzą w dół, kolana szeroko na zewnątrz
+      const drop = wave * 0.36;
+      rig.pelvis.position.set(0, 0.86 - drop, -wave * 0.12);
+      rig.torsoPivot.rotation.x = wave * 0.35;
+      rig.lHip.rotation.x = -wave * 1.25;
+      rig.lHip.rotation.z = -0.32;
+      rig.lKnee.rotation.x = wave * 1.35;
+      rig.rHip.rotation.x = -wave * 1.25;
+      rig.rHip.rotation.z = 0.32;
+      rig.rKnee.rotation.x = wave * 1.35;
+      rig.lShoulder.rotation.x = -0.25;
+      rig.rShoulder.rotation.x = -0.25;
+      if (animatedProp) animatedProp.position.set(0, 0.42 - drop * 0.6, 0.14);
+
+    } else if (type === 'rdl') {
+      // Rumuński martwy ciąg: pochylenie tułowia w biodrach, sztanga przy nogach
+      rig.pelvis.position.set(0, 0.88 - wave * 0.06, -wave * 0.14);
+      rig.torsoPivot.rotation.x = wave * 1.28;
+      rig.lHip.rotation.x = -wave * 0.25;
+      rig.rHip.rotation.x = -wave * 0.25;
+      rig.lKnee.rotation.x = wave * 0.28;
+      rig.rKnee.rotation.x = wave * 0.28;
+      rig.lShoulder.rotation.x = -wave * 1.25;
+      rig.rShoulder.rotation.x = -wave * 1.25;
+      if (animatedProp) animatedProp.position.set(0, 0.78 - wave * 0.42, 0.16);
+
+    } else if (type === 'rower') {
+      // Ergometr wioślarski: przesuw wózka + odchylenie pleców + przyciągnięcie rąk
+      const slide = -0.25 + wave * 0.48;
+      rig.pelvis.position.set(0, 0.38, slide);
+      if (animatedProp) animatedProp.position.z = slide;
+      rig.torsoPivot.rotation.x = 0.25 - wave * 0.55;
+      rig.lHip.rotation.x = -1.45 + wave * 0.9;
+      rig.rHip.rotation.x = -1.45 + wave * 0.9;
+      rig.lKnee.rotation.x = 1.65 - wave * 1.1;
+      rig.rKnee.rotation.x = 1.65 - wave * 1.1;
+      rig.lShoulder.rotation.x = -1.1 + wave * 0.9;
+      rig.rShoulder.rotation.x = -1.1 + wave * 0.9;
+      rig.lElbow.rotation.x = -wave * 1.3;
+      rig.rElbow.rotation.x = -wave * 1.3;
+      if (animatedWheel) animatedWheel.rotation.x += 0.18;
+
+    } else if (type === 'bike') {
+      // Rower stacjonarny: pedałowanie
+      rig.pelvis.position.set(0, 0.84, -0.25);
+      rig.torsoPivot.rotation.x = 0.42;
+      rig.lShoulder.rotation.x = -0.95;
+      rig.rShoulder.rotation.x = -0.95;
+      const p1 = Math.sin(t * 5);
+      const p2 = Math.sin(t * 5 + Math.PI);
+      rig.lHip.rotation.x = -0.85 + p1 * 0.38;
+      rig.lKnee.rotation.x = 1.1 - p1 * 0.42;
+      rig.rHip.rotation.x = -0.85 + p2 * 0.38;
+      rig.rKnee.rotation.x = 1.1 - p2 * 0.42;
+      if (animatedWheel) animatedWheel.rotation.x += 0.22;
+
+    } else if (type === 'step') {
+      // Wejścia na skrzynię (Step-ups)
+      rig.pelvis.position.set(0, 0.88 + wave * 0.36, wave * 0.35);
+      rig.torsoPivot.rotation.x = 0.15;
+      rig.lHip.rotation.x = -0.95 + wave * 0.95;
+      rig.lKnee.rotation.x = 1.35 - wave * 1.35;
+      rig.rHip.rotation.x = wave * 0.25;
+      rig.rKnee.rotation.x = wave * 0.2;
+
+    } else if (type === 'cable') {
+      // Odwodzenie na wyciągu
+      rig.pelvis.position.set(0, 0.88, 0);
+      rig.lHip.rotation.z = -wave * 0.65;
+      rig.lShoulder.rotation.x = -0.6;
+      if (animatedProp) animatedProp.position.y = 0.55 + wave * 0.28;
+
+    } else if (type === 'press') {
+      // Wyciskanie nad głowę siedząc na ławce
+      rig.pelvis.position.set(0, 0.48, -0.05);
+      rig.lHip.rotation.x = -1.45;
+      rig.rHip.rotation.x = -1.45;
+      rig.lKnee.rotation.x = 1.45;
+      rig.rKnee.rotation.x = 1.45;
+      rig.lShoulder.rotation.z = -0.35;
+      rig.rShoulder.rotation.z = 0.35;
+      rig.lShoulder.rotation.x = -1.7 - wave * 1.1;
+      rig.rShoulder.rotation.x = -1.7 - wave * 1.1;
+      rig.lElbow.rotation.x = -1.4 + wave * 1.25;
+      rig.rElbow.rotation.x = -1.4 + wave * 1.25;
+
+    } else {
+      // Spięcia brzucha / core na macie
+      rig.pelvis.position.set(0, 0.10, -0.1);
+      rig.torsoPivot.rotation.x = -1.48 + wave * 0.68;
+      rig.lHip.rotation.x = -1.1;
+      rig.rHip.rotation.x = -1.1;
+      rig.lKnee.rotation.x = 1.65;
+      rig.rKnee.rotation.x = 1.65;
+      rig.lShoulder.rotation.x = -1.8;
+      rig.rShoulder.rotation.x = -1.8;
+    }
+
+    renderer.render(scene, camera);
+    active3DScenes[containerId].raf = requestAnimationFrame(animate);
+  }
+
+  active3DScenes[containerId] = { renderer, raf: 0 };
+  animate();
+}

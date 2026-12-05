@@ -18,6 +18,7 @@ const WORKOUT_PLAN = {
         name: 'Hip Thrust (wypychanie bioder na ławce ze sztangą)', 
         sets: 4, 
         reps: '10–12 powt.', 
+        hasWeight: true,
         img: 'hip_3d.jpg',
         target: 'm. pośladkowy wielki (Gluteus Maximus), dwugłowy uda, m. brzucha',
         angle: 'Kąt 90° w kolanach w fazie skurczu',
@@ -35,6 +36,7 @@ const WORKOUT_PLAN = {
         name: 'Rumuński Martwy Ciąg (RDL ze sztangą / hantlami)', 
         sets: 3, 
         reps: '10–12 powt.', 
+        hasWeight: true,
         img: 'rdl_3d.jpg',
         target: 'grupa kulszowo-goleniowa (tył uda), m. pośladkowe, prostownik grzbietu',
         angle: 'Płaskie, naturalne krzywizny kręgosłupa, lekko ugięte kolana',
@@ -51,6 +53,7 @@ const WORKOUT_PLAN = {
         name: 'Przysiad bułgarski z hantlami na ławce', 
         sets: 3, 
         reps: '10 powt. / noga', 
+        hasWeight: true,
         img: 'bulgarian_3d.jpg',
         target: 'm. czworogłowy uda, m. pośladkowy wielki i średni',
         angle: 'Lekkie pochylenie tułowia (fokus na pośladek), kąt ok. 90° w stawie kolanowym',
@@ -67,6 +70,7 @@ const WORKOUT_PLAN = {
         name: 'Odwodzenie nogi na wyciągu dolnym / z gumą', 
         sets: 3, 
         reps: '15 powt. / strona', 
+        hasWeight: true,
         img: 'kickback_3d.jpg',
         target: 'm. pośladkowy średni i mały, m. naprężacz powięzi szerokiej',
         angle: 'Tors stabilny (brak ruchów lędźwiowych), biodra równoległe',
@@ -86,10 +90,10 @@ const WORKOUT_PLAN = {
     title: 'Wtorek: Góra Ciała + Cardio',
     subtitle: 'Wzmocnienie pleców, barków i ramion + 20 min rowerka',
     exercises: [
-      { name: 'Wiosłowanie hantlami w oparciu o ławkę', sets: 3, reps: '12 powt.', img: 'row_3d.jpg', target: 'm. najszerszy grzbietu, czworoboczny, obły większy', angle: 'Płaskie plecy, łokcie blisko ciała', cue: 'Plecy proste, łokcie prowadź blisko tułowia w stronę bioder, ściągając łopatki na górze ruchu.', steps: [] },
-      { name: 'Wyciskanie hantli nad głowę siedząc', sets: 3, reps: '10–12 powt.', img: 'press_3d.jpg', target: 'm. naramienny (przód i bok), trójgłowy ramienia', angle: 'Stabilny kręgosłup, lekki kąt rąk', cue: 'Napnij brzuch, wyciskaj hantle płynnie w górę bez przeprostu w odcinku lędźwiowym.', steps: [] },
-      { name: 'Ściąganie drążka wyciągu górnego do klatki', sets: 3, reps: '12 powt.', img: 'lat_3d.jpg', target: 'm. najszerszy grzbietu, dwugłowy ramienia', angle: 'Lekkie odchylenie w tył', cue: 'Zablokuj uda pod wałkiem maszyny, ściągaj drążek do obojczyków prowadząc łokcie w dół.', steps: [] },
-      { name: 'Rower stacjonarny (Cardio)', sets: 1, reps: '20–30 min', img: 'bike_3d.jpg', target: 'Wydolność tlenowa, m. czworogłowy', angle: '75-85 RPM', cue: 'Utrzymuj stałą kadencję ok. 75–85 obr./min w komfortowym tempie tlenowym.', steps: [] }
+      { name: 'Wiosłowanie hantlami w oparciu o ławkę', sets: 3, reps: '12 powt.', hasWeight: true, img: 'row_3d.jpg', target: 'm. najszerszy grzbietu, czworoboczny, obły większy', angle: 'Płaskie plecy, łokcie blisko ciała', cue: 'Plecy proste, łokcie prowadź blisko tułowia w stronę bioder, ściągając łopatki na górze ruchu.', steps: [] },
+      { name: 'Wyciskanie hantli nad głowę siedząc', sets: 3, reps: '10–12 powt.', hasWeight: true, img: 'press_3d.jpg', target: 'm. naramienny (przód i bok), trójgłowy ramienia', angle: 'Stabilny kręgosłup, lekki kąt rąk', cue: 'Napnij brzuch, wyciskaj hantle płynnie w górę bez przeprostu w odcinku lędźwiowym.', steps: [] },
+      { name: 'Ściąganie drążka wyciągu górnego do klatki', sets: 3, reps: '12 powt.', hasWeight: true, img: 'lat_3d.jpg', target: 'm. najszerszy grzbietu, dwugłowy ramienia', angle: 'Lekkie odchylenie w tył', cue: 'Zablokuj uda pod wałkiem maszyny, ściągaj drążek do obojczyków prowadząc łokcie w dół.', steps: [] },
+      { name: 'Rower stacjonarny (Cardio)', sets: 1, reps: '20–30 min', hasWeight: false, img: 'bike_3d.jpg', target: 'Wydolność tlenowa, m. czworogłowy', angle: '75-85 RPM', cue: 'Utrzymuj stałą kadencję ok. 75–85 obr./min w komfortowym tempie tlenowym.', steps: [] }
     ]
   },
   3: {
@@ -97,10 +101,10 @@ const WORKOUT_PLAN = {
     title: 'Środa: Pośladki i Nogi B',
     subtitle: 'Szeroki rozstaw i wykroki • Przerwy 90s',
     exercises: [
-      { name: 'Przysiad Sumo z hantlem / kettlem', sets: 4, reps: '12 powt.', img: 'sumosquat_3d.jpg', target: 'm. pośladkowe, przywodziciele, m. czworogłowe', angle: 'Szeroki rozstaw, kolana zewn.', cue: 'Szeroki rozstaw stóp, palce na zewnątrz. Schodź nisko, pilnując aby kolana szły w linii stóp.', steps: [] },
-      { name: 'Zakroki w tył z hantlami', sets: 3, reps: '10 powt. / noga', img: 'lunge_3d.jpg', target: 'm. pośladkowy wielki, m. czworogłowy uda', angle: '90° przednie i tylne kolano', cue: 'Krok w tył z kontrolą, ciężar ciała utrzymuj na pięcie nogi wykrocznej.', steps: [] },
-      { name: 'Glute Bridge jednonóż na macie', sets: 3, reps: '12 powt. / noga', img: 'bridge_single_3d.jpg', target: 'm. pośladkowy wielki, dwugłowy uda', angle: 'Stabilne biodra, prosta linia', cue: 'Wypychaj biodra z jednej pięty, pilnując aby kolce biodrowe były na jednej wysokości.', steps: [] },
-      { name: 'Uginanie nóg na maszynie leżąc / z piłką', sets: 3, reps: '12–15 powt.', img: 'curl_3d.jpg', target: 'm. dwugłowy, półścięgnisty, półbłoniasty', angle: 'Kontrola powrotu', cue: 'Pełne dopięcie dwugłowych uda i powolny powrót ciężaru.', steps: [] }
+      { name: 'Przysiad Sumo z hantlem / kettlem', sets: 4, reps: '12 powt.', hasWeight: true, img: 'sumosquat_3d.jpg', target: 'm. pośladkowe, przywodziciele, m. czworogłowe', angle: 'Szeroki rozstaw, kolana zewn.', cue: 'Szeroki rozstaw stóp, palce na zewnątrz. Schodź nisko, pilnując aby kolana szły w linii stóp.', steps: [] },
+      { name: 'Zakroki w tył z hantlami', sets: 3, reps: '10 powt. / noga', hasWeight: true, img: 'lunge_3d.jpg', target: 'm. pośladkowy wielki, m. czworogłowy uda', angle: '90° przednie i tylne kolano', cue: 'Krok w tył z kontrolą, ciężar ciała utrzymuj na pięcie nogi wykrocznej.', steps: [] },
+      { name: 'Glute Bridge jednonóż na macie', sets: 3, reps: '12 powt. / noga', hasWeight: false, img: 'bridge_single_3d.jpg', target: 'm. pośladkowy wielki, dwugłowy uda', angle: 'Stabilne biodra, prosta linia', cue: 'Wypychaj biodra z jednej pięty, pilnując aby kolce biodrowe były na jednej wysokości.', steps: [] },
+      { name: 'Uginanie nóg na maszynie leżąc / z piłką', sets: 3, reps: '12–15 powt.', hasWeight: true, img: 'curl_3d.jpg', target: 'm. dwugłowy, półścięgnisty, półbłoniasty', angle: 'Kontrola powrotu', cue: 'Pełne dopięcie dwugłowych uda i powolny powrót ciężaru.', steps: [] }
     ]
   },
   4: {
@@ -108,10 +112,10 @@ const WORKOUT_PLAN = {
     title: 'Czwartek: Cardio + Brzuch (Core)',
     subtitle: 'Spalanie na rowerku i stabilizacja mięśni głębokich',
     exercises: [
-      { name: 'Rower stacjonarny / Marsz na bieżni pod górę', sets: 1, reps: '40–45 min', img: 'bike_3d.jpg', target: 'M. sercowy, tlenowa wytrzymałość', angle: 'Bezpieczne plecy', cue: 'Równe tempo przez całą sesję, nie opieraj całego ciężaru ciała na kierownicy.', steps: [] },
-      { name: 'Dead Bug (Martwy robak) na macie', sets: 3, reps: '12 powt. / strona', img: 'deadbug_3d.jpg', target: 'm. poprzeczny brzucha, skośne brzucha', angle: 'Wciśnięty odcinek lędźwiowy', cue: 'Wciśnij lędźwia mocno w matę. Prostuj przeciwległą rękę i nogę powoli na wydechu.', steps: [] },
-      { name: 'Plank (Deska na przedramionach)', sets: 3, reps: '45 sek.', img: 'plank_3d.jpg', target: 'Core, m. prosty i poprzeczny, naramienne', angle: 'Linia barki-biodra-kostki', cue: 'Łokcie pod barkami, mocno spięty brzuch i pośladki, ciało w jednej prostej linii.', steps: [] },
-      { name: 'Spięcia brzucha (Crunches) na macie', sets: 3, reps: '15 powt.', img: 'crunches_3d.jpg', target: 'm. prosty brzucha', angle: 'Zgięcie w klatce piersiowej', cue: 'Odrywaj łopatki od maty wydechem, wzrok skierowany ukośnie w sufit.', steps: [] }
+      { name: 'Rower stacjonarny / Marsz na bieżni pod górę', sets: 1, reps: '40–45 min', hasWeight: false, img: 'bike_3d.jpg', target: 'M. sercowy, tlenowa wytrzymałość', angle: 'Bezpieczne plecy', cue: 'Równe tempo przez całą sesję, nie opieraj całego ciężaru ciała na kierownicy.', steps: [] },
+      { name: 'Dead Bug (Martwy robak) na macie', sets: 3, reps: '12 powt. / strona', hasWeight: false, img: 'deadbug_3d.jpg', target: 'm. poprzeczny brzucha, skośne brzucha', angle: 'Wciśnięty odcinek lędźwiowy', cue: 'Wciśnij lędźwia mocno w matę. Prostuj przeciwległą rękę i nogę powoli na wydechu.', steps: [] },
+      { name: 'Plank (Deska na przedramionach)', sets: 3, reps: '45 sek.', hasWeight: false, img: 'plank_3d.jpg', target: 'Core, m. prosty i poprzeczny, naramienne', angle: 'Linia barki-biodra-kostki', cue: 'Łokcie pod barkami, mocno spięty brzuch i pośladki, ciało w jednej prostej linii.', steps: [] },
+      { name: 'Spięcia brzucha (Crunches) na macie', sets: 3, reps: '15 powt.', hasWeight: false, img: 'crunches_3d.jpg', target: 'm. prosty brzucha', angle: 'Zgięcie w klatce piersiowej', cue: 'Odrywaj łopatki od maty wydechem, wzrok skierowany ukośnie w sufit.', steps: [] }
     ]
   },
   5: {
@@ -119,10 +123,10 @@ const WORKOUT_PLAN = {
     title: 'Piątek: Pośladki i Nogi C',
     subtitle: 'Objętość i dopalenie pośladków • Przerwy 60–90s',
     exercises: [
-      { name: 'Glute Bridge ze sztangą / hantlem (pauza 2s)', sets: 4, reps: '15 powt.', img: 'bridge_barbell_3d.jpg', target: 'm. pośladkowy wielki', angle: 'Pauza 2 sekundy w spięciu', cue: 'Zatrzymaj ruch w najwyższym punkcie na pełne 2 sekundy maksymalnego spięcia.', steps: [] },
-      { name: 'Wejścia na podwyższenie (Step-Ups na skrzynię)', sets: 3, reps: '10 powt. / noga', img: 'stepup_3d.jpg', target: 'm. pośladkowy wielki, m. czworogłowy', angle: 'Praca jednej nogi', cue: 'Wychodź w górę wyłącznie siłą nogi postawionej na skrzyni, nie odbijaj się palcami z podłogi.', steps: [] },
-      { name: 'Rumuński Martwy Ciąg jednonóż z hantlem', sets: 3, reps: '10 powt. / noga', img: 'singlerdl_3d.jpg', target: 'm. pośladkowe, tył uda, m. stabilizujące core', angle: 'Równoległe kolce biodrowe', cue: 'Biodra skierowane równolegle do podłogi, powolne zejście i dynamiczny powrót.', steps: [] },
-      { name: 'Odwodzenie na maszynie siedząc / Frog Pumps', sets: 3, reps: '20 powt.', img: 'abductor_3d.jpg', target: 'm. pośladkowy średni i mały', angle: 'Stałe, kontrolowane napięcie', cue: 'Stałe napięcie w mięśniach pośladkowych przez całą serię.', steps: [] }
+      { name: 'Glute Bridge ze sztangą / hantlem (pauza 2s)', sets: 4, reps: '15 powt.', hasWeight: true, img: 'bridge_barbell_3d.jpg', target: 'm. pośladkowy wielki', angle: 'Pauza 2 sekundy w spięciu', cue: 'Zatrzymaj ruch w najwyższym punkcie na pełne 2 sekundy maksymalnego spięcia.', steps: [] },
+      { name: 'Wejścia na podwyższenie (Step-Ups na skrzynię)', sets: 3, reps: '10 powt. / noga', hasWeight: true, img: 'stepup_3d.jpg', target: 'm. pośladkowy wielki, m. czworogłowy', angle: 'Praca jednej nogi', cue: 'Wychodź w górę wyłącznie siłą nogi postawionej na skrzyni, nie odbijaj się palcami z podłogi.', steps: [] },
+      { name: 'Rumuński Martwy Ciąg jednonóż z hantlem', sets: 3, reps: '10 powt. / noga', hasWeight: true, img: 'singlerdl_3d.jpg', target: 'm. pośladkowe, tył uda, m. stabilizujące core', angle: 'Równoległe kolce biodrowe', cue: 'Biodra skierowane równolegle do podłogi, powolne zejście i dynamiczny powrót.', steps: [] },
+      { name: 'Odwodzenie na maszynie siedząc / Frog Pumps', sets: 3, reps: '20 powt.', hasWeight: true, img: 'abductor_3d.jpg', target: 'm. pośladkowy średni i mały', angle: 'Stałe, kontrolowane napięcie', cue: 'Stałe napięcie w mięśniach pośladkowych przez całą serię.', steps: [] }
     ]
   },
   6: {
@@ -130,10 +134,10 @@ const WORKOUT_PLAN = {
     title: 'Sobota: Góra Ciała + Wioślarz',
     subtitle: 'Kompleksowy trening wytrzymałościowo-siłowy na ergometrze',
     exercises: [
-      { name: 'Ergometr wioślarski (Wioślarz)', sets: 1, reps: '20 min', img: 'rowing_3d.jpg', target: 'Plecy, barki, ramiona, nogi, układ krążenia', angle: 'Sekwencja NOGI-BIODRA-RĘCE', cue: 'Sekwencja: 1) mocne odepchnięcie nogami, 2) lekkie odchylenie pleców, 3) przyciągnięcie rączki do mostka.', steps: [] },
-      { name: 'Przyciąganie uchwytu wyciągu dolnego siedząc', sets: 3, reps: '12–15 powt.', img: 'seatedrow_3d.jpg', target: 'm. najszerszy grzbietu, czworoboczny', angle: 'Klatka do przodu', cue: 'Klatka piersiowa otwarta, ściągaj łopatki razem bez bujania tułowiem.', steps: [] },
-      { name: 'Wznosy hantli bokiem stojąc', sets: 3, reps: '15 powt.', img: 'lateral_3d.jpg', target: 'm. naramienny (część boczna)', angle: 'Lekko ugięte łokcie, ruch do linii barków', cue: 'Unosź łokcie do wysokości barków, kontroluj opuszczanie hantli.', steps: [] },
-      { name: 'Prostowanie ramion na wyciągu górnym (Triceps)', sets: 3, reps: '12 powt.', img: 'pushdown_3d.jpg', target: 'm. trójgłowy ramienia (triceps)', angle: 'Zablokowane łokcie', cue: 'Łokcie przyklejone do boków tułowia, pełny wyprost w dole ruchu.', steps: [] }
+      { name: 'Ergometr wioślarski (Wioślarz)', sets: 1, reps: '20 min', hasWeight: false, img: 'rowing_3d.jpg', target: 'Plecy, barki, ramiona, nogi, układ krążenia', angle: 'Sekwencja NOGI-BIODRA-RĘCE', cue: 'Sekwencja: 1) mocne odepchnięcie nogami, 2) lekkie odchylenie pleców, 3) przyciągnięcie rączki do mostka.', steps: [] },
+      { name: 'Przyciąganie uchwytu wyciągu dolnego siedząc', sets: 3, reps: '12–15 powt.', hasWeight: true, img: 'seatedrow_3d.jpg', target: 'm. najszerszy grzbietu, czworoboczny', angle: 'Klatka do przodu', cue: 'Klatka piersiowa otwarta, ściągaj łopatki razem bez bujania tułowiem.', steps: [] },
+      { name: 'Wznosy hantli bokiem stojąc', sets: 3, reps: '15 powt.', hasWeight: true, img: 'lateral_3d.jpg', target: 'm. naramienny (część boczna)', angle: 'Lekko ugięte łokcie, ruch do linii barków', cue: 'Unosź łokcie do wysokości barków, kontroluj opuszczanie hantli.', steps: [] },
+      { name: 'Prostowanie ramion na wyciągu górnym (Triceps)', sets: 3, reps: '12 powt.', hasWeight: true, img: 'pushdown_3d.jpg', target: 'm. trójgłowy ramienia (triceps)', angle: 'Zablokowane łokcie', cue: 'Łokcie przyklejone do boków tułowia, pełny wyprost w dole ruchu.', steps: [] }
     ]
   },
   0: {
@@ -141,8 +145,8 @@ const WORKOUT_PLAN = {
     title: 'Niedziela: Regeneracja i Spacer 1h',
     subtitle: 'Aktywny odprężenie na świeżym powietrzu',
     exercises: [
-      { name: 'Spacer na świeżym powietrzu (60 min)', sets: 1, reps: '60 minut', img: 'walk_3d.jpg', target: 'Wymiana tlenowa, regeneracja układu ruchu', angle: 'Naturalny, żwawy marsz', cue: 'Żwawy, swobodny marsz. Włącz przycisk "60m" na minutniku poniżej, aby odliczać pełną godzinę.', steps: [] },
-      { name: 'Rozciąganie pośladków, dwugłowych i pleców na macie', sets: 1, reps: '10 minut', img: 'stretch_3d.jpg', target: 'Powięź, mobilność stawowa, obniżenie stresu', angle: 'Głęboki oddech', cue: 'Głębokie, spokojne oddechy przeponowe w każdej pozycji rozciągającej.', steps: [] }
+      { name: 'Spacer na świeżym powietrzu (60 min)', sets: 1, reps: '60 minut', hasWeight: false, img: 'walk_3d.jpg', target: 'Wymiana tlenowa, regeneracja układu ruchu', angle: 'Naturalny, żwawy marsz', cue: 'Żwawy, swobodny marsz. Włącz przycisk "60m" na minutniku poniżej, aby odliczać pełną godzinę.', steps: [] },
+      { name: 'Rozciąganie pośladków, dwugłowych i pleców na macie', sets: 1, reps: '10 minut', hasWeight: false, img: 'stretch_3d.jpg', target: 'Powięź, mobilność stawowa, obniżenie stresu', angle: 'Głęboki oddech', cue: 'Głębokie, spokojne oddechy przeponowe w każdej pozycji rozciągającej.', steps: [] }
     ]
   }
 };

@@ -24,9 +24,29 @@ function saveState() {
 
 function getTodayLog() {
   if (!state.logs[todayKey]) {
-    state.logs[todayKey] = { completedHabits: [], workoutDone: false, sets: {} };
+    state.logs[todayKey] = { completedHabits: [], workoutDone: false, sets: {}, setDetails: {} };
   }
+  if (!state.logs[todayKey].sets) state.logs[todayKey].sets = {};
+  if (!state.logs[todayKey].setDetails) state.logs[todayKey].setDetails = {};
   return state.logs[todayKey];
+}
+
+function getPreviousExerciseLog(setKey) {
+  const pastDates = Object.keys(state.logs)
+    .filter(d => d < todayKey)
+    .sort((a, b) => b.localeCompare(a));
+
+  for (const dateStr of pastDates) {
+    const pastLog = state.logs[dateStr];
+    if (!pastLog) continue;
+    const details = pastLog.setDetails && pastLog.setDetails[setKey];
+    const doneSets = pastLog.sets && pastLog.sets[setKey];
+    const hasDetails = details && Object.values(details).some(v => v && (v.weight !== '' || v.reps !== ''));
+    if (hasDetails || (doneSets && doneSets.length > 0)) {
+      return { date: dateStr, details: details || {}, doneSets: doneSets || [] };
+    }
+  }
+  return null;
 }
 
 function renderDateHeader() {
@@ -181,6 +201,14 @@ function renderDayPills() {
   });
 }
 
+function updateSetDetail(setKey, setNum, field, val) {
+  const log = getTodayLog();
+  if (!log.setDetails[setKey]) log.setDetails[setKey] = {};
+  if (!log.setDetails[setKey][setNum]) log.setDetails[setKey][setNum] = { weight: '', reps: '' };
+  log.setDetails[setKey][setNum][field] = val;
+  saveState();
+}
+
 function renderWorkout() {
   const plan = WORKOUT_PLAN[selectedDay];
   const log = getTodayLog();
@@ -193,11 +221,61 @@ function renderWorkout() {
   plan.exercises.forEach((ex, exIdx) => {
     const setKey = `${selectedDay}_${exIdx}`;
     const completedSets = log.sets[setKey] || [];
-    let setsHtml = '';
+    const currentDetails = log.setDetails[setKey] || {};
+    const prevLog = getPreviousExerciseLog(setKey);
+
+    let prevBadgeHtml = '';
+    if (prevLog) {
+      const summaryParts = [];
+      for (let s = 1; s <= ex.sets; s++) {
+        const d = prevLog.details[s];
+        if (d && (d.weight || d.reps)) {
+          const wStr = d.weight ? `${d.weight} kg` : '—';
+          const rStr = d.reps ? `× ${d.reps}` : '';
+          summaryParts.push(`S${s}: ${wStr} ${rStr}`.trim());
+        }
+      }
+      if (summaryParts.length > 0) {
+        prevBadgeHtml = `<div class="prev-perf-badge">📊 <b>Ostatnio (${prevLog.date}):</b> ${summaryParts.join(' • ')}</div>`;
+      } else {
+        prevBadgeHtml = `<div class="prev-perf-badge">📊 <b>Ostatnio (${prevLog.date}):</b> zaliczone ${prevLog.doneSets.length}/${ex.sets} serii</div>`;
+      }
+    }
+
+    let setsHtml = '<div class="sets-table">';
     for (let s = 1; s <= ex.sets; s++) {
       const isDone = completedSets.includes(s);
-      setsHtml += `<button type="button" class="set-btn ${isDone ? 'completed' : ''}" onclick="toggleSet('${setKey}', ${s})">${isDone ? '✓' : s}</button>`;
+      const curSet = currentDetails[s] || { weight: '', reps: '' };
+      const prevSet = (prevLog && prevLog.details && prevLog.details[s]) || { weight: '', reps: '' };
+      const weightPlaceholder = prevSet.weight || 'kg';
+      const repsPlaceholder = prevSet.reps || 'powt.';
+
+      setsHtml += `
+        <div class="set-log-row ${isDone ? 'done' : ''}">
+          <span class="set-label">Seria ${s}</span>
+          <div class="set-input-wrap">
+            <input type="number" step="0.5" min="0" max="500"
+              value="${curSet.weight}"
+              placeholder="${weightPlaceholder}"
+              aria-label="Ciężar seria ${s}"
+              onchange="updateSetDetail('${setKey}', ${s}, 'weight', this.value)" />
+            <span>kg</span>
+          </div>
+          <div class="set-input-wrap">
+            <input type="number" step="1" min="0" max="200"
+              value="${curSet.reps}"
+              placeholder="${repsPlaceholder}"
+              aria-label="Powtórzenia seria ${s}"
+              onchange="updateSetDetail('${setKey}', ${s}, 'reps', this.value)" />
+            <span>powt.</span>
+          </div>
+          <button type="button" class="set-check-btn ${isDone ? 'completed' : ''}" onclick="toggleSet('${setKey}', ${s})">
+            ${isDone ? '✓' : '○'}
+          </button>
+        </div>
+      `;
     }
+    setsHtml += '</div>';
 
     let stepsHtml = '';
     if (ex.steps && ex.steps.length > 0) {
@@ -214,10 +292,11 @@ function renderWorkout() {
       <div class="exercise-top">
         <div>
           <div class="exercise-name">${ex.name}</div>
-          <div class="exercise-meta">${ex.sets} serie × ${ex.reps} • Serii: ${completedSets.length}/${ex.sets}</div>
+          <div class="exercise-meta">${ex.sets} serie × ${ex.reps} • Zaliczono: ${completedSets.length}/${ex.sets}</div>
         </div>
         <button type="button" class="demo-btn" onclick="toggleDemo('demo_${exIdx}')">🔍 Biomechanika 3D</button>
       </div>
+      ${prevBadgeHtml}
       <div class="demo-panel" id="demo_${exIdx}">
         <div class="svg-stage">
           <img src="${ex.img}" alt="Model Biomechaniczny 3D" onerror="this.src='fallback_3d.png'; this.onerror=null;" />
@@ -229,7 +308,7 @@ function renderWorkout() {
         <div class="demo-cue">💡 <b>Zasada:</b> ${ex.cue}</div>
         ${stepsHtml}
       </div>
-      <div class="sets-row">${setsHtml}</div>
+      ${setsHtml}
     `;
     list.appendChild(card);
   });

@@ -1,0 +1,19 @@
+{
+  "name": "Ritual & Fit",
+  "short_name": "Ritual & Fit",
+  "description": "Personalny planer nawyków, treningów 3D i pomiarów postępu",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "hip_3d.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

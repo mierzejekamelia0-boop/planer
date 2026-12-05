@@ -1,10 +1,22 @@
 const todayKey = new Date().toISOString().split('T')[0];
 let selectedDay = new Date().getDay();
+let habitFilter = 'all';
+let selectedHeatmapKey = todayKey;
+
+const DEFAULT_MEASUREMENTS = [
+  { date: '2026-11-01', weight: 97.5, waist: null, hips: null, thigh: null },
+  { date: '2026-11-15', weight: 97.0, waist: null, hips: null, thigh: null }
+];
 
 let state = JSON.parse(localStorage.getItem('ritualFitState')) || {
   habits: DEFAULT_HABITS,
   logs: {},
+  goalWeight: 60,
+  measurements: DEFAULT_MEASUREMENTS
 };
+
+if (!state.goalWeight) state.goalWeight = 60;
+if (!Array.isArray(state.measurements)) state.measurements = DEFAULT_MEASUREMENTS;
 
 function saveState() {
   localStorage.setItem('ritualFitState', JSON.stringify(state));
@@ -40,32 +52,74 @@ function calculateStreak() {
   document.getElementById('statStreak').textContent = streak;
 }
 
+function setHabitFilter(filterName, btnEl) {
+  habitFilter = filterName;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderHabits();
+}
+
+function createHabitElement(habit, isDone) {
+  const item = document.createElement('div');
+  item.className = `habit-item ${isDone ? 'done' : ''}`;
+  item.innerHTML = `
+    <div class="habit-left" onclick="toggleHabit('${habit.id}')">
+      <div class="checkbox">
+        ${isDone ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#052e16" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+      </div>
+      <span class="habit-text">${habit.text}${habit.isWorkoutLink ? '<span class="habit-badge">Auto z treningu</span>' : ''}</span>
+    </div>
+    ${!habit.isWorkoutLink ? `<button type="button" class="delete-btn" onclick="deleteHabit('${habit.id}')" title="Usuń">✕</button>` : ''}
+  `;
+  return item;
+}
+
 function renderHabits() {
   const log = getTodayLog();
   const morningEl = document.getElementById('morningHabitsList');
   const eveningEl = document.getElementById('eveningHabitsList');
+  const morningSection = document.getElementById('morningSection');
+  const eveningSection = document.getElementById('eveningSection');
+
   morningEl.innerHTML = '';
   eveningEl.innerHTML = '';
 
+  morningSection.style.display = habitFilter === 'evening' ? 'none' : 'block';
+  eveningSection.style.display = habitFilter === 'morning' ? 'none' : 'block';
+
+  let morningTotal = 0;
+  let morningDone = 0;
+  let eveningTotal = 0;
+  let eveningDone = 0;
+
   state.habits.forEach(habit => {
     const isDone = log.completedHabits.includes(habit.id);
-    const item = document.createElement('div');
-    item.className = `habit-item ${isDone ? 'done' : ''}`;
-    item.innerHTML = `
-      <div class="habit-left" onclick="toggleHabit('${habit.id}')">
-        <div class="checkbox">
-          ${isDone ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#052e16" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
-        </div>
-        <span class="habit-text">${habit.text}${habit.isWorkoutLink ? '<span class="habit-badge">Auto z treningu</span>' : ''}</span>
-      </div>
-      ${!habit.isWorkoutLink ? `<button class="delete-btn" onclick="deleteHabit('${habit.id}')" title="Usuń">✕</button>` : ''}
-    `;
     if (habit.period === 'evening') {
-      eveningEl.appendChild(item);
+      eveningTotal++;
+      if (isDone) eveningDone++;
+      eveningEl.appendChild(createHabitElement(habit, isDone));
     } else {
-      morningEl.appendChild(item);
+      morningTotal++;
+      if (isDone) morningDone++;
+      morningEl.appendChild(createHabitElement(habit, isDone));
     }
   });
+
+  document.getElementById('morningCounter').textContent = `${morningDone}/${morningTotal}`;
+  document.getElementById('eveningCounter').textContent = `${eveningDone}/${eveningTotal}`;
+
+  const eveningSummaryEl = document.getElementById('eveningSummary');
+  const eveningLeft = eveningTotal - eveningDone;
+  if (eveningTotal === 0) {
+    eveningSummaryEl.textContent = 'Brak nawyków wieczornych.';
+    eveningSummaryEl.className = 'evening-summary';
+  } else if (eveningLeft === 0) {
+    eveningSummaryEl.textContent = '🌙 Wieczorna pielęgnacja i regeneracja w 100% odhaczone!';
+    eveningSummaryEl.className = 'evening-summary ready';
+  } else {
+    eveningSummaryEl.textContent = `🌙 Wieczór przed snem: pozostało ${eveningLeft} z ${eveningTotal} kroków.`;
+    eveningSummaryEl.className = 'evening-summary';
+  }
 
   const total = state.habits.length;
   const doneCount = log.completedHabits.length;
@@ -142,10 +196,9 @@ function renderWorkout() {
     let setsHtml = '';
     for (let s = 1; s <= ex.sets; s++) {
       const isDone = completedSets.includes(s);
-      setsHtml += `<button class="set-btn ${isDone ? 'completed' : ''}" onclick="toggleSet('${setKey}', ${s})">${isDone ? '✓' : s}</button>`;
+      setsHtml += `<button type="button" class="set-btn ${isDone ? 'completed' : ''}" onclick="toggleSet('${setKey}', ${s})">${isDone ? '✓' : s}</button>`;
     }
 
-    // Jeśli ćwiczenie ma szczegółowe kroki (Checklistę), generujemy listę punktowaną
     let stepsHtml = '';
     if (ex.steps && ex.steps.length > 0) {
       stepsHtml = `<div class="demo-steps">`;
@@ -161,9 +214,9 @@ function renderWorkout() {
       <div class="exercise-top">
         <div>
           <div class="exercise-name">${ex.name}</div>
-          <div class="exercise-meta">${ex.sets} serie × ${ex.reps}</div>
+          <div class="exercise-meta">${ex.sets} serie × ${ex.reps} • Serii: ${completedSets.length}/${ex.sets}</div>
         </div>
-        <button class="demo-btn" onclick="toggleDemo('demo_${exIdx}')">🔍 Biomechanika 3D</button>
+        <button type="button" class="demo-btn" onclick="toggleDemo('demo_${exIdx}')">🔍 Biomechanika 3D</button>
       </div>
       <div class="demo-panel" id="demo_${exIdx}">
         <div class="svg-stage">
@@ -226,23 +279,60 @@ function toggleWorkoutComplete() {
   renderHabits();
 }
 
-/* Timer */
+/* Timer & Alert */
 let timerInterval = null;
 let secondsLeft = 0;
+let isTimerPaused = false;
 
-function startTimer(sec) {
+function playTimerAlert() {
+  if (navigator.vibrate) {
+    navigator.vibrate([250, 120, 250, 120, 400]);
+  }
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.62);
+  } catch (_) {}
+}
+
+function runTimerTick() {
   clearInterval(timerInterval);
-  secondsLeft = sec;
-  document.getElementById('timerBar').classList.add('visible');
-  updateTimerDisplay();
   timerInterval = setInterval(() => {
+    if (isTimerPaused) return;
     secondsLeft--;
     updateTimerDisplay();
     if (secondsLeft <= 0) {
       clearInterval(timerInterval);
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      secondsLeft = 0;
+      updateTimerDisplay();
+      playTimerAlert();
     }
   }, 1000);
+}
+
+function startTimer(sec) {
+  isTimerPaused = false;
+  secondsLeft = sec;
+  document.getElementById('timerPauseBtn').textContent = '❚❚';
+  document.getElementById('timerBar').classList.add('visible');
+  updateTimerDisplay();
+  runTimerTick();
+}
+
+function togglePauseTimer() {
+  if (secondsLeft <= 0) return;
+  isTimerPaused = !isTimerPaused;
+  document.getElementById('timerPauseBtn').textContent = isTimerPaused ? '▶' : '❚❚';
 }
 
 function updateTimerDisplay() {
@@ -253,10 +343,186 @@ function updateTimerDisplay() {
 
 function stopTimer() {
   clearInterval(timerInterval);
+  isTimerPaused = false;
   document.getElementById('timerBar').classList.remove('visible');
 }
 
-/* Stats & Heatmap */
+/* Weight & Measurements */
+function getSortedMeasurements() {
+  return [...state.measurements].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function updateGoalWeight(val) {
+  const parsed = parseFloat(val);
+  if (!isNaN(parsed) && parsed >= 35 && parsed <= 250) {
+    state.goalWeight = parsed;
+    saveState();
+    renderMeasurements();
+  }
+}
+
+function renderWeightChart(sorted) {
+  const box = document.getElementById('weightChartBox');
+  const deltaEl = document.getElementById('weightTrendDelta');
+
+  if (sorted.length < 2) {
+    box.innerHTML = '<p class="empty-hint">Dodaj co najmniej dwa pomiary wagi, aby zobaczyć linię trendu.</p>';
+    deltaEl.textContent = sorted.length === 1 ? `Start: ${sorted[0].weight.toFixed(1)} kg` : 'Brak danych';
+    return;
+  }
+
+  const firstW = sorted[0].weight;
+  const lastW = sorted[sorted.length - 1].weight;
+  const diff = (lastW - firstW).toFixed(1);
+  deltaEl.textContent = `${diff > 0 ? '+' : ''}${diff} kg od pierwszego wpisu`;
+
+  const width = 380;
+  const height = 145;
+  const padX = 28;
+  const padY = 20;
+
+  const weights = sorted.map(m => m.weight);
+  const minW = Math.min(...weights, state.goalWeight) - 0.8;
+  const maxW = Math.max(...weights) + 0.8;
+  const spanW = maxW - minW || 1;
+
+  const points = sorted.map((m, idx) => {
+    const x = padX + (idx / (sorted.length - 1)) * (width - padX * 2);
+    const y = padY + (1 - (m.weight - minW) / spanW) * (height - padY * 2);
+    return { x, y, weight: m.weight, date: m.date.slice(5) };
+  });
+
+  const goalY = padY + (1 - (state.goalWeight - minW) / spanW) * (height - padY * 2);
+  const polylinePts = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const dotsSvg = points.map(p => `
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#f43f5e" />
+    <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="700">${p.weight.toFixed(1)}</text>
+    <text x="${p.x.toFixed(1)}" y="${height - 4}" text-anchor="middle" fill="#94a3b8" font-size="8.5">${p.date}</text>
+  `).join('');
+
+  box.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Wykres trendu wagi">
+      <line x1="${padX}" y1="${goalY.toFixed(1)}" x2="${width - padX}" y2="${goalY.toFixed(1)}" stroke="#10b981" stroke-width="1.2" stroke-dasharray="4 4" />
+      <text x="${width - padX}" y="${(goalY - 4).toFixed(1)}" text-anchor="end" fill="#6ee7b7" font-size="8.5">Cel ${state.goalWeight.toFixed(1)} kg</text>
+      <polyline fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePts}" />
+      ${dotsSvg}
+    </svg>
+  `;
+}
+
+function renderMeasurements() {
+  const goalInput = document.getElementById('goalWeightInput');
+  if (goalInput) goalInput.value = state.goalWeight;
+  document.getElementById('weightGoalBadge').textContent = `Cel: ${Number(state.goalWeight).toFixed(1)} kg`;
+
+  const dateInput = document.getElementById('measDate');
+  if (dateInput && !dateInput.value) dateInput.value = todayKey;
+
+  const sorted = getSortedMeasurements();
+  const latest = sorted[sorted.length - 1];
+  const startW = sorted[0] ? sorted[0].weight : null;
+
+  if (latest) {
+    document.getElementById('currentWeightVal').textContent = `${latest.weight.toFixed(1)} kg`;
+    const left = Math.max(0, latest.weight - state.goalWeight);
+    document.getElementById('remainingWeightVal').textContent = left > 0 ? `${left.toFixed(1)} kg` : 'Cel osiągnięty!';
+
+    const totalToLose = startW && startW > state.goalWeight ? startW - state.goalWeight : 0;
+    let pct = 0;
+    if (latest.weight <= state.goalWeight) {
+      pct = 100;
+    } else if (totalToLose > 0 && startW) {
+      pct = Math.min(100, Math.max(0, Math.round(((startW - latest.weight) / totalToLose) * 100)));
+    }
+    document.getElementById('weightProgressBar').style.width = `${pct}%`;
+  } else {
+    document.getElementById('currentWeightVal').textContent = '— kg';
+    document.getElementById('remainingWeightVal').textContent = '— kg';
+    document.getElementById('weightProgressBar').style.width = '0%';
+  }
+
+  renderWeightChart(sorted);
+
+  const histEl = document.getElementById('measurementsHistoryList');
+  histEl.innerHTML = '';
+
+  [...sorted].reverse().forEach((m, revIdx) => {
+    const originalIdx = sorted.length - 1 - revIdx;
+    const parts = [];
+    if (m.waist) parts.push(`Talia: ${m.waist} cm`);
+    if (m.hips) parts.push(`Biodra: ${m.hips} cm`);
+    if (m.thigh) parts.push(`Udo: ${m.thigh} cm`);
+
+    const row = document.createElement('div');
+    row.className = 'history-item';
+    row.innerHTML = `
+      <div>
+        <div class="history-date">${m.date}</div>
+        <div class="history-weight">${Number(m.weight).toFixed(1)} kg</div>
+        ${parts.length ? `<div class="history-subs">${parts.join(' • ')}</div>` : ''}
+      </div>
+      <button type="button" class="delete-btn" onclick="deleteMeasurement('${m.date}', ${originalIdx})" title="Usuń">✕</button>
+    `;
+    histEl.appendChild(row);
+  });
+}
+
+function deleteMeasurement(dateStr, indexInSorted) {
+  const sorted = getSortedMeasurements();
+  const target = sorted[indexInSorted];
+  if (!target) return;
+  state.measurements = state.measurements.filter(m => !(m.date === target.date && m.weight === target.weight));
+  saveState();
+  renderMeasurements();
+}
+
+document.getElementById('measurementForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const dateVal = document.getElementById('measDate').value || todayKey;
+  const weightVal = parseFloat(document.getElementById('measWeight').value);
+  if (isNaN(weightVal)) return;
+
+  const waistVal = parseFloat(document.getElementById('measWaist').value);
+  const hipsVal = parseFloat(document.getElementById('measHips').value);
+  const thighVal = parseFloat(document.getElementById('measThigh').value);
+
+  const entry = {
+    date: dateVal,
+    weight: weightVal,
+    waist: !isNaN(waistVal) ? waistVal : null,
+    hips: !isNaN(hipsVal) ? hipsVal : null,
+    thigh: !isNaN(thighVal) ? thighVal : null
+  };
+
+  const existingIdx = state.measurements.findIndex(m => m.date === dateVal);
+  if (existingIdx > -1) {
+    state.measurements[existingIdx] = entry;
+  } else {
+    state.measurements.push(entry);
+  }
+
+  document.getElementById('measWeight').value = '';
+  document.getElementById('measWaist').value = '';
+  document.getElementById('measHips').value = '';
+  document.getElementById('measThigh').value = '';
+
+  saveState();
+  renderMeasurements();
+});
+
+/* Stats & Chain Heatmap */
+function renderDayDetail(key) {
+  const detailEl = document.getElementById('selectedDayDetail');
+  const log = state.logs[key];
+  if (!log) {
+    detailEl.textContent = `${key}: brak odnotowanych nawyków ani treningu.`;
+    return;
+  }
+  const hCount = (log.completedHabits || []).length;
+  const wText = log.workoutDone ? 'Trening ukończony ✓' : 'Brak zaliczonego treningu';
+  detailEl.textContent = `${key}: odhaczone nawyki ${hCount}/${state.habits.length} • ${wText}.`;
+}
+
 function renderStats() {
   let totalWorkouts = 0;
   Object.values(state.logs).forEach(l => {
@@ -272,8 +538,9 @@ function renderStats() {
   for (let i = 0; i < 28; i++) {
     const key = d.toISOString().split('T')[0];
     const log = state.logs[key];
-    const cell = document.createElement('div');
-    cell.className = 'heat-cell';
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = `heat-cell ${selectedHeatmapKey === key ? 'selected-day' : ''}`;
     cell.textContent = d.getDate();
 
     if (log) {
@@ -282,9 +549,17 @@ function renderStats() {
       else if (ratio >= 0.4) cell.classList.add('heat-lvl-2');
       else if (ratio > 0) cell.classList.add('heat-lvl-1');
     }
+
+    cell.onclick = () => {
+      selectedHeatmapKey = key;
+      renderStats();
+    };
+
     grid.appendChild(cell);
     d.setDate(d.getDate() + 1);
   }
+
+  renderDayDetail(selectedHeatmapKey);
 }
 
 function exportData() {
@@ -303,9 +578,12 @@ function importData(e) {
   reader.onload = (ev) => {
     try {
       state = JSON.parse(ev.target.result);
+      if (!state.goalWeight) state.goalWeight = 60;
+      if (!Array.isArray(state.measurements)) state.measurements = DEFAULT_MEASUREMENTS;
       saveState();
       renderHabits();
       renderWorkout();
+      renderMeasurements();
       alert('Kopia zapasowa została przywrócona!');
     } catch {
       alert('Nieprawidłowy plik kopii zapasowej.');
@@ -319,9 +597,11 @@ function switchTab(tabName, btnEl) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById(`tab-${tabName}`).classList.add('active');
   btnEl.classList.add('active');
+  if (tabName === 'measurements') renderMeasurements();
 }
 
 renderDateHeader();
 renderHabits();
 renderDayPills();
 renderWorkout();
+renderMeasurements();

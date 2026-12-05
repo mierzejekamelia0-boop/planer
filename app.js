@@ -31,6 +31,16 @@ function getTodayLog() {
   return state.logs[todayKey];
 }
 
+function usesWeight(ex) {
+  if (typeof ex.hasWeight === 'boolean') return ex.hasWeight;
+  const n = (ex.name || '').toLowerCase();
+  const nonWeightedKeywords = [
+    'rower', 'bieżni', 'wioślarz', 'ergometr', 'spacer', 'rozciąganie',
+    'plank', 'deska', 'dead bug', 'martwy robak', 'crunches', 'spięcia', 'jednonóż na macie'
+  ];
+  return !nonWeightedKeywords.some(kw => n.includes(kw));
+}
+
 function getPreviousExerciseLog(setKey) {
   const pastDates = Object.keys(state.logs)
     .filter(d => d < todayKey)
@@ -223,6 +233,7 @@ function renderWorkout() {
     const completedSets = log.sets[setKey] || [];
     const currentDetails = log.setDetails[setKey] || {};
     const prevLog = getPreviousExerciseLog(setKey);
+    const showWeight = usesWeight(ex);
 
     let prevBadgeHtml = '';
     if (prevLog) {
@@ -230,8 +241,8 @@ function renderWorkout() {
       for (let s = 1; s <= ex.sets; s++) {
         const d = prevLog.details[s];
         if (d && (d.weight || d.reps)) {
-          const wStr = d.weight ? `${d.weight} kg` : '—';
-          const rStr = d.reps ? `× ${d.reps}` : '';
+          const wStr = showWeight && d.weight ? `${d.weight} kg` : '';
+          const rStr = d.reps ? (showWeight && wStr ? `× ${d.reps}` : `${d.reps}`) : '';
           summaryParts.push(`S${s}: ${wStr} ${rStr}`.trim());
         }
       }
@@ -248,11 +259,9 @@ function renderWorkout() {
       const curSet = currentDetails[s] || { weight: '', reps: '' };
       const prevSet = (prevLog && prevLog.details && prevLog.details[s]) || { weight: '', reps: '' };
       const weightPlaceholder = prevSet.weight || 'kg';
-      const repsPlaceholder = prevSet.reps || 'powt.';
+      const repsPlaceholder = prevSet.reps || ex.reps;
 
-      setsHtml += `
-        <div class="set-log-row ${isDone ? 'done' : ''}">
-          <span class="set-label">Seria ${s}</span>
+      const weightInputHtml = showWeight ? `
           <div class="set-input-wrap">
             <input type="number" step="0.5" min="0" max="500"
               value="${curSet.weight}"
@@ -260,14 +269,19 @@ function renderWorkout() {
               aria-label="Ciężar seria ${s}"
               onchange="updateSetDetail('${setKey}', ${s}, 'weight', this.value)" />
             <span>kg</span>
-          </div>
+          </div>` : '';
+
+      setsHtml += `
+        <div class="set-log-row ${showWeight ? '' : 'no-weight'} ${isDone ? 'done' : ''}">
+          <span class="set-label">Seria ${s}</span>
+          ${weightInputHtml}
           <div class="set-input-wrap">
-            <input type="number" step="1" min="0" max="200"
+            <input type="number" step="1" min="0" max="3600"
               value="${curSet.reps}"
               placeholder="${repsPlaceholder}"
-              aria-label="Powtórzenia seria ${s}"
+              aria-label="Powtórzenia lub czas seria ${s}"
               onchange="updateSetDetail('${setKey}', ${s}, 'reps', this.value)" />
-            <span>powt.</span>
+            <span>${showWeight ? 'powt.' : 'wynik'}</span>
           </div>
           <button type="button" class="set-check-btn ${isDone ? 'completed' : ''}" onclick="toggleSet('${setKey}', ${s})">
             ${isDone ? '✓' : '○'}

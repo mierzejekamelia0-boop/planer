@@ -347,15 +347,16 @@ header {
 
 .svg-stage {
   width: 100%;
-  height: 175px;
+  height: 220px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at center, #1e293b 0%, #090e1a 100%);
+  background: #090e1a;
   border-radius: 12px;
   margin-bottom: 10px;
   border: 1px solid rgba(148, 163, 184, 0.1);
   overflow: hidden;
+  touch-action: none;
 }
 
 .demo-cue {
@@ -544,52 +545,3 @@ header {
 
 .tab-view { display: none; }
 .tab-view.active { display: block; }
-
-/* Machine & Anatomical Animations */
-@keyframes hipThrustBody {
-  0%, 100% { transform: rotate(22deg) translateY(8px); }
-  50% { transform: rotate(0deg) translateY(0px); }
-}
-@keyframes squatBody {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(26px); }
-}
-@keyframes rdlTorso {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(62deg); }
-}
-@keyframes rowSeat {
-  0%, 100% { transform: translateX(28px); }
-  50% { transform: translateX(-16px); }
-}
-@keyframes rowArm {
-  0%, 100% { transform: rotate(25deg); }
-  50% { transform: rotate(-35deg); }
-}
-@keyframes spinWheel {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-@keyframes pressArms {
-  0%, 100% { transform: translateY(18px); }
-  50% { transform: translateY(-16px); }
-}
-@keyframes crunchTorso {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-36deg); }
-}
-@keyframes stepUpBody {
-  0%, 100% { transform: translate(0px, 0px); }
-  50% { transform: translate(34px, -28px); }
-}
-
-.k-hip-torso { transform-origin: 68px 86px; animation: hipThrustBody 2.4s ease-in-out infinite; }
-.k-squat-upper { animation: squatBody 2.4s ease-in-out infinite; }
-.k-rdl-torso { transform-origin: 115px 92px; animation: rdlTorso 2.6s ease-in-out infinite; }
-.k-row-seat { animation: rowSeat 2.2s ease-in-out infinite; }
-.k-row-arm { transform-origin: 145px 76px; animation: rowArm 2.2s ease-in-out infinite; }
-.k-wheel { transform-origin: 65px 105px; animation: spinWheel 1.2s linear infinite; }
-.k-bike-pedal { transform-origin: 125px 112px; animation: spinWheel 1.5s linear infinite; }
-.k-press { animation: pressArms 2.2s ease-in-out infinite; }
-.k-crunch { transform-origin: 125px 124px; animation: crunchTorso 2.2s ease-in-out infinite; }
-.k-step { animation: stepUpBody 2.4s ease-in-out infinite; }

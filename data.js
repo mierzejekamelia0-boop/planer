@@ -18,7 +18,7 @@ const WORKOUT_PLAN = {
         name: 'Hip Thrust (wypychanie bioder na ławce ze sztangą)', 
         sets: 4, 
         reps: '10–12 powt.', 
-        img: 'image_8.jpg',
+        img: 'hip_3d.jpg',
         target: 'm. pośladkowy wielki (Gluteus Maximus), dwugłowy uda, m. brzucha',
         angle: 'Kąt 90° w kolanach w fazie skurczu',
         cue: 'Oprzyj łopatki o ławkę, podwiń miednicę u góry, zatrzymaj sztangę na 1 sekundę i mocno zepnij pośladki.',

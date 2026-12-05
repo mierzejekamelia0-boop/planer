@@ -145,6 +145,16 @@ function renderWorkout() {
       setsHtml += `<button class="set-btn ${isDone ? 'completed' : ''}" onclick="toggleSet('${setKey}', ${s})">${isDone ? '✓' : s}</button>`;
     }
 
+    // Jeśli ćwiczenie ma szczegółowe kroki (Checklistę), generujemy listę punktowaną
+    let stepsHtml = '';
+    if (ex.steps && ex.steps.length > 0) {
+      stepsHtml = `<div class="demo-steps">`;
+      ex.steps.forEach((step, idx) => {
+        stepsHtml += `<div class="step-item"><b>${idx + 1}.</b> ${step}</div>`;
+      });
+      stepsHtml += `</div>`;
+    }
+
     const card = document.createElement('div');
     card.className = 'exercise-card';
     card.innerHTML = `
@@ -153,11 +163,18 @@ function renderWorkout() {
           <div class="exercise-name">${ex.name}</div>
           <div class="exercise-meta">${ex.sets} serie × ${ex.reps}</div>
         </div>
-        <button class="demo-btn" onclick="toggleDemo('demo_${exIdx}', 'stage_${exIdx}', '${ex.anim}')">🧊 Pokaz 3D</button>
+        <button class="demo-btn" onclick="toggleDemo('demo_${exIdx}')">🔍 Biomechanika 3D</button>
       </div>
       <div class="demo-panel" id="demo_${exIdx}">
-        <div class="svg-stage" id="stage_${exIdx}" style="height:220px;"></div>
-        <div class="demo-cue">💡 ${ex.cue}</div>
+        <div class="svg-stage">
+          <img src="${ex.img}" alt="Model Biomechaniczny 3D" onerror="this.src='fallback_3d.png'; this.onerror=null;" />
+        </div>
+        <div class="blueprint-meta">
+          <div class="meta-row"><span>Główne zaangażowanie:</span> <span>${ex.target || 'm. zaangażowane'}</span></div>
+          <div class="meta-row"><span>Wymagany kąt/ruch:</span> <span>${ex.angle || 'Ruch w płaszczyźnie anatomicznej'}</span></div>
+        </div>
+        <div class="demo-cue">💡 <b>Zasada:</b> ${ex.cue}</div>
+        ${stepsHtml}
       </div>
       <div class="sets-row">${setsHtml}</div>
     `;
@@ -174,15 +191,8 @@ function renderWorkout() {
   }
 }
 
-function toggleDemo(panelId, stageId, animType) {
-  const panel = document.getElementById(panelId);
-  const isOpening = !panel.classList.contains('open');
-  panel.classList.toggle('open');
-  if (isOpening) {
-    mount3DExercise(stageId, animType);
-  } else {
-    destroy3DScene(stageId);
-  }
+function toggleDemo(id) {
+  document.getElementById(id).classList.toggle('open');
 }
 
 function toggleSet(setKey, setNum) {
